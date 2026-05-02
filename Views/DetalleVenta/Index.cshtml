@@ -1,0 +1,134 @@
+﻿@model List<Tiendita_biker.Models.DetalleVenta>
+
+<h2>Detalle de Venta</h2>
+
+<form asp-action="Agregar" method="post">
+
+    <input type="hidden" name="VentaId" value="@ViewBag.VentaId" />
+
+    <div class="row">
+
+        <div class="col-md-3">
+            <label>Producto</label>
+            <select id="ProductoId" name="ProductoId" class="form-control" asp-items="ViewBag.Productos">
+                <option value="">-- Seleccionar --</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Código</label>
+            <input id="Codigo" name="Codigo" class="form-control" readonly />
+        </div>
+
+        <div class="col-md-2">
+            <label>Artículo</label>
+            <input id="Articulo" name="Articulo" class="form-control" readonly />
+        </div>
+
+        <div class="col-md-2">
+            <label>Modelo</label>
+            <input id="Modelo" name="Modelo" class="form-control" readonly />
+        </div>
+
+        <div class="col-md-1">
+            <label>Cantidad</label>
+            <input id="Cantidad" name="Cantidad" type="number" value="1" class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <label>Precio</label>
+            <input id="PrecioVenta" name="PrecioVenta" class="form-control" />
+        </div>
+
+    </div>
+
+    <br />
+
+    <button type="submit" class="btn btn-success">Agregar</button>
+</form>
+
+<hr />
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Artículo</th>
+            <th>Modelo</th>
+            <th>Cantidad</th>
+            <th>Precio</th>
+            <th>SubTotal</th>
+            <th>Acción</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            decimal total = 0;
+        }
+        @foreach (var item in Model)
+        {
+            var sub = item.Cantidad * item.PrecioVenta;
+            total += sub;
+
+            <tr>
+                <td>@item.Codigo</td>
+                <td>@item.Articulo</td>
+                <td>@item.Modelo</td>
+                <td>@item.Cantidad</td>
+                <td>@item.PrecioVenta.ToString("0.00")</td>
+                <td>@sub.ToString("0.00")</td>
+                <td>
+                    <a asp-action="Eliminar"
+                       asp-route-id="@item.Id"
+                       asp-route-ventaId="@item.VentaId"
+                       class="btn btn-danger btn-sm">X</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h3>Total: S/ <span id="totalGeneral">@total.ToString("0.00")</span></h3>
+
+<br />
+
+<a asp-action="Limpiar" asp-route-ventaId="@ViewBag.VentaId" class="btn btn-warning">
+    Limpiar
+</a>
+
+<a asp-controller="Ventas" asp-action="Index" class="btn btn-primary">
+    Finalizar Venta
+</a>
+
+---
+
+<script>
+    document.getElementById("ProductoId").addEventListener("change", function () {
+
+        let id = this.value;
+
+        if (id !== "") {
+            fetch('/Productos/ObtenerProducto?id=' + id)
+                .then(res => res.json())
+                .then(data => {
+
+                    document.getElementById("Codigo").value = data.codigo || "";
+                    document.getElementById("Articulo").value = data.articulo || "";
+                    document.getElementById("Modelo").value = data.modelo || "";
+                    document.getElementById("PrecioVenta").value = data.precioVenta || "";
+                });
+        }
+    });
+
+    document.getElementById("Cantidad").addEventListener("input", calcularPreview);
+    document.getElementById("PrecioVenta").addEventListener("input", calcularPreview);
+
+    function calcularPreview() {
+        let cant = parseFloat(document.getElementById("Cantidad").value) || 0;
+        let precio = parseFloat(document.getElementById("PrecioVenta").value) || 0;
+
+        let total = cant * precio;
+
+        console.log("SubTotal preview: " + total.toFixed(2));
+    }
+</script>

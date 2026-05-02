@@ -1,0 +1,112 @@
+﻿@model Tiendita_biker.Models.Salida
+
+<h2>Nueva Salida</h2>
+
+<form asp-action="Create" method="post">
+
+    <div class="row">
+
+        <div class="col-md-3">
+            <label>Producto</label>
+            <select id="ProductoId" asp-for="ProductoId" class="form-control" asp-items="ViewBag.Productos">
+                <option value="">-- Seleccionar --</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <label>Código</label>
+            <input id="Codigo" asp-for="Codigo" class="form-control" readonly />
+        </div>
+
+        <div class="col-md-2">
+            <label>Artículo</label>
+            <input id="Articulo" asp-for="Articulo" class="form-control" readonly />
+        </div>
+
+        <div class="col-md-2">
+            <label>Modelo</label>
+            <input id="Modelo" asp-for="Modelo" class="form-control" readonly />
+        </div>
+
+        <div class="col-md-1">
+            <label>Cantidad</label>
+            <input id="Cantidad" asp-for="Cantidad" type="number" class="form-control" />
+            <span asp-validation-for="Cantidad" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-2">
+            <label>Precio Venta</label>
+            <input id="PrecioVenta" asp-for="PrecioVenta" class="form-control" />
+            <span asp-validation-for="PrecioVenta" class="text-danger"></span>
+        </div>
+
+    </div>
+
+    <br />
+
+    <div class="form-group">
+        <label>Observaciones</label>
+        <textarea asp-for="Observaciones" class="form-control"></textarea>
+    </div>
+
+    <br />
+
+    <div class="form-group">
+        <label>Estado</label>
+        <select asp-for="Estado" class="form-control"
+                asp-items="Html.GetEnumSelectList<Tiendita_biker.Models.EstadoEntrega>()">
+        </select>
+    </div>
+
+    <br />
+
+    <div class="form-group">
+        <label>Total</label>
+        <input id="Total" class="form-control" readonly />
+    </div>
+
+    <br />
+
+    <button type="submit" class="btn btn-success">Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.getElementById("ProductoId").addEventListener("change", function () {
+
+            let id = this.value;
+
+            if (id !== "") {
+                fetch('/Salidas/ObtenerProducto?id=' + id)
+                    .then(res => res.json())
+                    .then(data => {
+
+                        document.getElementById("Codigo").value = data.codigo || "";
+                        document.getElementById("Articulo").value = data.articulo || "";
+                        document.getElementById("Modelo").value = data.modelo || "";
+                        document.getElementById("PrecioVenta").value = data.precioVenta || "";
+
+                        calcularTotal();
+                    });
+            }
+        });
+
+        document.getElementById("Cantidad").addEventListener("input", calcularTotal);
+        document.getElementById("PrecioVenta").addEventListener("input", calcularTotal);
+
+        function calcularTotal() {
+            let cant = parseFloat(document.getElementById("Cantidad").value) || 0;
+            let precio = parseFloat(document.getElementById("PrecioVenta").value) || 0;
+
+            let total = cant * precio;
+
+            document.getElementById("Total").value = total.toFixed(2);
+        }
+    </script>
+}

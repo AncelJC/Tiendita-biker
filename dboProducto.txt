@@ -1,0 +1,95 @@
+
+
+CREATE PROCEDURE sp_ActualizarProducto
+    @Id INT,
+    @Codigo NVARCHAR(MAX),
+    @Articulo NVARCHAR(MAX),
+    @Modelo NVARCHAR(MAX),
+    @PrecioCompra DECIMAL(10,2),
+    @PrecioVenta DECIMAL(10,2),
+    @Stock INT,
+    @EstadoProducto NVARCHAR(MAX)
+AS
+BEGIN
+    UPDATE Productos
+    SET 
+        Codigo = @Codigo,
+        Articulo = @Articulo,
+        Modelo = @Modelo,
+        PrecioCompra = @PrecioCompra,
+        PrecioVenta = @PrecioVenta,
+        Stock = @Stock,
+        EstadoProducto = @EstadoProducto
+    WHERE Id = @Id
+END
+GO
+
+
+
+CREATE PROCEDURE sp_BuscarProducto
+    @Texto NVARCHAR(MAX)
+AS
+BEGIN
+    SELECT * 
+    FROM Productos
+    WHERE Codigo LIKE '%' + @Texto + '%'
+       OR Articulo LIKE '%' + @Texto + '%'
+END
+GO
+
+
+
+CREATE PROCEDURE sp_BuscarProductoPorId
+    @Id INT
+AS
+BEGIN
+    SELECT * FROM Productos WHERE Id = @Id
+END
+GO	
+
+
+CREATE PROCEDURE sp_CambiarEstadoProducto
+    @Id INT,
+    @EstadoProducto NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE Productos
+    SET EstadoProducto = @EstadoProducto
+    WHERE Id = @Id
+END
+GO
+
+
+
+CREATE PROCEDURE sp_EliminarProducto
+    @Id INT
+AS
+BEGIN
+    DELETE FROM Productos WHERE Id = @Id
+END
+GO
+
+CREATE PROCEDURE sp_InsertarProducto
+    @Codigo NVARCHAR(MAX),
+    @Articulo NVARCHAR(MAX),
+    @Modelo NVARCHAR(MAX),
+    @PrecioCompra DECIMAL(10,2),
+    @PrecioVenta DECIMAL(10,2),
+    @Stock INT,
+    @EstadoProducto NVARCHAR(MAX)
+AS
+BEGIN
+    INSERT INTO Productos (Codigo, Articulo, Modelo, PrecioCompra, PrecioVenta, Stock, EstadoProducto)
+    VALUES (@Codigo, @Articulo, @Modelo, @PrecioCompra, @PrecioVenta, @Stock, @EstadoProducto)
+END
+GO
+
+
+CREATE PROCEDURE sp_ListarProductos
+AS
+BEGIN
+    SELECT * FROM Productos
+END
+GO

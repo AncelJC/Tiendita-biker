@@ -1,0 +1,162 @@
+CREATE PROCEDURE sp_InsertarEntrada
+    @FechaIngreso DATETIME2,
+    @NumeroComprobante NVARCHAR(MAX),
+    @ProductoId INT,
+    @Codigo NVARCHAR(MAX),
+    @Articulo NVARCHAR(MAX),
+    @Modelo NVARCHAR(MAX),
+    @Cantidad INT,
+    @PrecioCompra DECIMAL(10,2),
+    @Estado NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO Entradas
+    (FechaIngreso, NumeroComprobante, ProductoId, Codigo, Articulo, Modelo, Cantidad, PrecioCompra, Estado)
+    VALUES
+    (@FechaIngreso, @NumeroComprobante, @ProductoId, @Codigo, @Articulo, @Modelo, @Cantidad, @PrecioCompra, @Estado);
+
+    -- 🔥 ACTUALIZAR STOCK
+    UPDATE Productos
+    SET Stock = Stock + @Cantidad
+    WHERE Id = @ProductoId;
+END
+GO
+
+
+
+
+CREATE PROCEDURE sp_ListarEntradas
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT 
+        e.*, 
+        p.Articulo AS NombreProducto
+    FROM Entradas e
+    INNER JOIN Productos p ON e.ProductoId = p.Id
+    ORDER BY e.FechaIngreso DESC;
+END
+GO
+
+
+
+CREATE PROCEDURE sp_BuscarEntradaPorId
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT * FROM Entradas WHERE Id = @Id;
+END
+GO
+
+
+
+CREATE PROCEDURE sp_ActualizarEntrada
+    @Id INT,
+    @FechaIngreso DATETIME2,
+    @NumeroComprobante NVARCHAR(MAX),
+    @ProductoId INT,
+    @Codigo NVARCHAR(MAX),
+    @Articulo NVARCHAR(MAX),
+    @Modelo NVARCHAR(MAX),
+    @Cantidad INT,
+    @PrecioCompra DECIMAL(10,2),
+    @Estado NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @CantidadAnterior INT;
+    DECLARE @ProductoAnterior INT;
+
+    -- Obtener valores anteriores
+    SELECT 
+        @CantidadAnterior = Cantidad,
+        @ProductoAnterior = ProductoId
+    FROM Entradas
+    WHERE Id = @Id;
+
+    -- 🔥 Revertir stock anterior
+    UPDATE Productos
+    SET Stock = Stock - @CantidadAnterior
+    WHERE Id = @ProductoAnterior;
+
+    -- 🔥 Aplicar nuevo stock
+    UPDATE Productos
+    SET Stock = Stock + @Cantidad
+    WHERE Id = @ProductoId;
+
+    -- Actualizar entrada
+    UPDATE Entradas
+    SET 
+        FechaIngreso = @FechaIngreso,
+        NumeroComprobante = @NumeroComprobante,
+        ProductoId = @ProductoId,
+        Codigo = @Codigo,
+        Articulo = @Articulo,
+        Modelo = @Modelo,
+        Cantidad = @Cantidad,
+        PrecioCompra = @PrecioCompra,
+        Estado = @Estado
+    WHERE Id = @Id;
+END
+GO
+
+
+
+CREATE PROCEDURE sp_EliminarEntrada
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @Cantidad INT;
+    DECLARE @ProductoId INT;
+
+    SELECT 
+        @Cantidad = Cantidad,
+        @ProductoId = ProductoId
+    FROM Entradas
+    WHERE Id = @Id;
+
+    -- 🔥 Restar stock
+    UPDATE Productos
+    SET Stock = Stock - @Cantidad
+    WHERE Id = @ProductoId;
+
+    DELETE FROM Entradas WHERE Id = @Id;
+END
+GO
+
+
+CREATE PROCEDURE sp_CambiarEstadoEntrada
+    @Id INT,
+    @Estado NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE Entradas
+    SET Estado = @Estado
+    WHERE Id = @Id;
+END
+GO
+
+
+
+CREATE PROCEDURE sp_BuscarEntrada
+    @Texto NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT *
+    FROM Entradas
+    WHERE NumeroComprobante LIKE '%' + @Texto + '%'
+       OR Articulo LIKE '%' + @Texto + '%';
+END
+GO

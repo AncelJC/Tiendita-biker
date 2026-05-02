@@ -1,0 +1,38 @@
+﻿@model Tiendita_biker.Models.Venta
+
+<h2>Editar Venta</h2>
+
+<form asp-action="Edit" method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <div class="form-group">
+        <label>Comprobante</label>
+        <input asp-for="NroComprobante" class="form-control" readonly />
+    </div>
+
+    <div class="form-group">
+        <label>Cliente</label>
+        <input asp-for="Cliente" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>Total</label>
+        <input asp-for="Total" class="form-control" readonly />
+    </div>
+
+    <div class="form-group">
+        <label>Estado</label>
+        <select asp-for="EstadoVenta" class="form-control">
+            <option value="PENDIENTE">Pendiente</option>
+            <option value="COMPLETADA">Completada</option>
+            <option value="CANCELADA">Cancelada</option>
+        </select>
+    </div>
+
+    <br />
+
+    <button type="submit" class="btn btn-warning">Actualizar</button>
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+
+</form>

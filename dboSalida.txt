@@ -1,0 +1,84 @@
+CREATE PROCEDURE sp_ListarSalidas
+AS
+BEGIN
+    SELECT * FROM Salidas ORDER BY Id DESC
+END
+GO
+
+
+CREATE PROCEDURE sp_BuscarSalida
+    @Id INT
+AS
+BEGIN
+    SELECT * FROM Salidas WHERE Id = @Id
+END
+GO
+
+
+CREATE PROCEDURE sp_InsertarSalida
+    @ProductoId INT,
+    @Codigo NVARCHAR(MAX),
+    @Articulo NVARCHAR(MAX),
+    @Modelo NVARCHAR(MAX),
+    @Cantidad INT,
+    @PrecioVenta DECIMAL(10,2),
+    @Observaciones NVARCHAR(MAX),
+    @VentaId INT = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @NroComprobante NVARCHAR(50);
+
+    BEGIN TRAN;
+
+    INSERT INTO Salidas
+    (Fecha, NroComprobante, ProductoId, Codigo, Articulo, Modelo, Cantidad, PrecioVenta, Observaciones, Estado, VentaId)
+    VALUES
+    (GETDATE(), 'TEMP', @ProductoId, @Codigo, @Articulo, @Modelo, @Cantidad, @PrecioVenta, @Observaciones, 1, @VentaId);
+
+    DECLARE @Id INT = SCOPE_IDENTITY();
+
+    SET @NroComprobante = 'S001-' + RIGHT('000000' + CAST(@Id AS VARCHAR), 6);
+
+    UPDATE Salidas
+    SET NroComprobante = @NroComprobante
+    WHERE Id = @Id;
+
+    UPDATE Productos
+    SET Stock = Stock - @Cantidad
+    WHERE Id = @ProductoId;
+
+    COMMIT;
+
+    SELECT @Id AS SalidaId, @NroComprobante AS NroComprobante;
+END
+GO
+
+
+CREATE PROCEDURE sp_EliminarSalida
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @ProductoId INT;
+    DECLARE @Cantidad INT;
+
+    SELECT 
+        @ProductoId = ProductoId,
+        @Cantidad = Cantidad
+    FROM Salidas
+    WHERE Id = @Id;
+
+    BEGIN TRAN;
+
+    UPDATE Productos
+    SET Stock = Stock + @Cantidad
+    WHERE Id = @ProductoId;
+
+    DELETE FROM Salidas WHERE Id = @Id;
+
+    COMMIT;
+END
+GO

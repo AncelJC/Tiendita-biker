@@ -1,0 +1,106 @@
+﻿@model IEnumerable<Tiendita_biker.Models.Producto>
+
+@{
+    ViewData["Title"] = "Inventario de Productos";
+}
+
+<div class="container mt-4">
+    <!-- Encabezado y Botón Superior -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark mb-0"><i class="bi bi-box-seam"></i> Inventario de Productos</h2>
+            <p class="text-muted small">Gestión de stock, precios y estados</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary shadow-sm rounded-pill px-4">
+            <i class="bi bi-plus-lg"></i> Nuevo Producto
+        </a>
+    </div>
+
+    <!-- Tabla dentro de una Card -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Código</th>
+                            <th>Artículo / Modelo</th>
+                            <th class="text-center">Compra</th>
+                            <th class="text-center">Venta</th>
+                            <th class="text-center">Stock</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-end pe-4">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <code class="text-primary fw-bold">@item.Codigo</code>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">@item.Articulo</div>
+                                    <div class="text-muted small">@item.Modelo</div>
+                                </td>
+                                <td class="text-center">S/ @item.PrecioCompra.ToString("N2")</td>
+                                <td class="text-center fw-bold text-success">S/ @item.PrecioVenta.ToString("N2")</td>
+                                <td class="text-center">
+                                    @{
+                                        var stockClass = item.Stock <= 5 ? "bg-danger" : (item.Stock <= 15 ? "bg-warning text-dark" : "bg-info text-dark");
+                                    }
+                                    <span class="badge @stockClass rounded-pill px-3">
+                                        @item.Stock uds.
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (item.EstadoProducto == "Activo")
+                                    {
+                                        <span class="text-success small fw-bold">
+                                            <i class="bi bi-check-circle-fill"></i> Activo
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger small fw-bold">
+                                            <i class="bi bi-x-circle-fill"></i> Inactivo
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="btn-group shadow-sm">
+                                        <a asp-action="Edit" asp-route-id="@item.Id"
+                                           class="btn btn-white btn-sm border" title="Editar">
+                                            <i class="bi bi-pencil text-warning"></i>
+                                        </a>
+
+                                        @if (item.EstadoProducto == "Activo")
+                                        {
+                                            <a asp-action="CambiarEstado" asp-route-id="@item.Id" asp-route-estado="Inactivo"
+                                               class="btn btn-white btn-sm border" title="Desactivar">
+                                                <i class="bi bi-slash-circle text-secondary"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a asp-action="CambiarEstado" asp-route-id="@item.Id" asp-route-estado="Activo"
+                                               class="btn btn-white btn-sm border" title="Activar">
+                                                <i class="bi bi-play-circle text-success"></i>
+                                            </a>
+                                        }
+
+                                        <a asp-action="Delete" asp-route-id="@item.Id"
+                                           class="btn btn-white btn-sm border" title="Eliminar"
+                                           onclick="return confirm('¿Eliminar producto?');">
+                                            <i class="bi bi-trash text-danger"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,107 @@
+CREATE PROCEDURE sp_ListarDetalleVenta
+    @VentaId INT
+AS
+BEGIN
+    SELECT * 
+    FROM DetalleVentas
+    WHERE VentaId = @VentaId
+END
+GO
+
+CREATE PROCEDURE sp_InsertarDetalleVenta
+    @VentaId INT,
+    @ProductoId INT,
+    @Codigo NVARCHAR(MAX),
+    @Articulo NVARCHAR(MAX),
+    @Modelo NVARCHAR(MAX),
+    @Cantidad INT,
+    @PrecioVenta DECIMAL(10,2)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRAN;
+
+    INSERT INTO DetalleVentas
+    (VentaId, ProductoId, Codigo, Articulo, Modelo, Cantidad, PrecioVenta)
+    VALUES
+    (@VentaId, @ProductoId, @Codigo, @Articulo, @Modelo, @Cantidad, @PrecioVenta);
+
+    UPDATE Productos
+    SET Stock = Stock - @Cantidad
+    WHERE Id = @ProductoId;
+
+    UPDATE Ventas
+    SET Total = (
+        SELECT SUM(Cantidad * PrecioVenta)
+        FROM DetalleVentas
+        WHERE VentaId = @VentaId
+    )
+    WHERE Id = @VentaId;
+
+    COMMIT;
+END
+GO
+
+CREATE PROCEDURE sp_EliminarDetalleVenta
+    @Id INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @ProductoId INT;
+    DECLARE @Cantidad INT;
+    DECLARE @VentaId INT;
+
+    SELECT 
+        @ProductoId = ProductoId,
+        @Cantidad = Cantidad,
+        @VentaId = VentaId
+    FROM DetalleVentas
+    WHERE Id = @Id;
+
+    BEGIN TRAN;
+
+    UPDATE Productos
+    SET Stock = Stock + @Cantidad
+    WHERE Id = @ProductoId;
+
+    DELETE FROM DetalleVentas
+    WHERE Id = @Id;
+
+    UPDATE Ventas
+    SET Total = ISNULL((
+        SELECT SUM(Cantidad * PrecioVenta)
+        FROM DetalleVentas
+        WHERE VentaId = @VentaId
+    ),0)
+    WHERE Id = @VentaId;
+
+    COMMIT;
+END
+GO
+
+CREATE PROCEDURE sp_LimpiarDetalleVenta
+    @VentaId INT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    BEGIN TRAN;
+
+    UPDATE P
+    SET P.Stock = P.Stock + D.Cantidad
+    FROM Productos P
+    INNER JOIN DetalleVentas D ON P.Id = D.ProductoId
+    WHERE D.VentaId = @VentaId;
+
+    DELETE FROM DetalleVentas
+    WHERE VentaId = @VentaId;
+
+    UPDATE Ventas
+    SET Total = 0
+    WHERE Id = @VentaId;
+
+    COMMIT;
+END
+GO

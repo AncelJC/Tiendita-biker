@@ -1,0 +1,109 @@
+﻿@model Tiendita_biker.Models.Producto
+
+@{
+    ViewData["Title"] = "Editar Producto";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Card con borde lateral de advertencia (color editar) -->
+            <div class="card shadow border-0 border-start border-warning border-4">
+                <div class="card-header bg-white py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0 text-dark fw-bold">
+                            <i class="bi bi-pencil-square text-warning"></i> Editar Producto
+                        </h4>
+                        <span class="badge bg-light text-dark border">ID: @Model.Id</span>
+                    </div>
+                </div>
+
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                        <input type="hidden" asp-for="Id" />
+
+                        <div class="row g-3">
+                            <!-- Datos de Identidad -->
+                            <div class="col-md-4">
+                                <label asp-for="Codigo" class="form-label fw-bold small text-uppercase text-muted">Código</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="bi bi-tag-fill"></i></span>
+                                    <input asp-for="Codigo" class="form-control fw-bold" />
+                                </div>
+                                <span asp-validation-for="Codigo" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-8">
+                                <label asp-for="Articulo" class="form-label fw-bold small text-uppercase text-muted">Nombre del Artículo</label>
+                                <input asp-for="Articulo" class="form-control" />
+                                <span asp-validation-for="Articulo" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label asp-for="Modelo" class="form-label fw-bold small text-uppercase text-muted">Modelo / Marca</label>
+                                <input asp-for="Modelo" class="form-control" />
+                            </div>
+
+                            <!-- Valores Financieros y Stock -->
+                            <div class="col-md-4">
+                                <label asp-for="PrecioCompra" class="form-label fw-bold small text-uppercase text-muted">Costo de Compra</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">S/</span>
+                                    <input asp-for="PrecioCompra" class="form-control" />
+                                </div>
+                                <span asp-validation-for="PrecioCompra" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="PrecioVenta" class="form-label fw-bold small text-uppercase text-muted text-success">Precio de Venta</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-success text-white">S/</span>
+                                    <input asp-for="PrecioVenta" class="form-control border-success fw-bold text-success" />
+                                </div>
+                                <span asp-validation-for="PrecioVenta" class="text-danger small"></span>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label asp-for="Stock" class="form-label fw-bold small text-uppercase text-muted">Existencias</label>
+                                <div class="input-group">
+                                    <input asp-for="Stock" class="form-control text-center fw-bold" />
+                                    <span class="input-group-text bg-light"><i class="bi bi-box"></i></span>
+                                </div>
+                            </div>
+
+                            <!-- Estado del Producto -->
+                            <div class="col-md-12 mt-3">
+                                <div class="p-3 bg-light rounded border">
+                                    <label asp-for="EstadoProducto" class="form-label fw-bold mb-2">Disponibilidad en Tienda</label>
+                                    <select asp-for="EstadoProducto" class="form-select fw-bold">
+                                        <option value="Activo" class="text-success">✔ Activo</option>
+                                        <option value="Inactivo" class="text-danger">✖ Inactivo</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Botonera -->
+                        <div class="d-flex justify-content-between">
+                            <a asp-action="Index" class="btn btn-light px-4 border">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-warning px-5 fw-bold shadow-sm">
+                                <i class="bi bi-arrow-repeat"></i> Actualizar Cambios
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

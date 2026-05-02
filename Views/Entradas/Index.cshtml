@@ -1,0 +1,59 @@
+﻿@model IEnumerable<Tiendita_biker.Models.Entrada>
+
+@{
+    ViewData["Title"] = "Entradas";
+}
+
+<h2>Entradas de Inventario</h2>
+
+<a asp-action="Create" class="btn btn-primary mb-3">Nueva Entrada</a>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Fecha</th>
+            <th>Comprobante</th>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.FechaIngreso.ToString("dd/MM/yyyy")</td>
+                <td>@item.NumeroComprobante</td>
+                <td>@item.Articulo</td>
+                <td>@item.Cantidad</td>
+                <td>@item.PrecioCompra.ToString("0.00")</td>
+                <td>@(item.Cantidad * item.PrecioCompra)</td>
+                <td>
+                    @if (item.Estado == "Registrado")
+                    {
+                        <span class="badge bg-success">Registrado</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">@item.Estado</span>
+                    }
+                </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-warning btn-sm">Editar</a>
+
+                    <a asp-action="Delete" asp-route-id="@item.Id"
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('¿Eliminar entrada?');">Eliminar</a>
+
+                    <a asp-action="CambiarEstado"
+                       asp-route-id="@item.Id"
+                       asp-route-estado="Anulado"
+                       class="btn btn-secondary btn-sm">Anular</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

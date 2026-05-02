@@ -1,0 +1,82 @@
+
+CREATE PROCEDURE sp_ListarVentas
+AS
+BEGIN
+    SELECT * FROM Ventas ORDER BY Id DESC
+END
+GO
+
+
+CREATE PROCEDURE sp_BuscarVenta
+    @Id INT
+AS
+BEGIN
+    SELECT * FROM Ventas WHERE Id = @Id
+END
+GO
+
+
+CREATE PROCEDURE sp_InsertarVenta
+    @Cliente NVARCHAR(MAX)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE @NroComprobante NVARCHAR(50);
+
+    -- Insert inicial (sin número)
+    INSERT INTO Ventas (Fecha, NroComprobante, Cliente, Total, EstadoVenta)
+    VALUES (GETDATE(), '', @Cliente, 0, 'PENDIENTE');
+
+    DECLARE @Id INT = SCOPE_IDENTITY();
+
+    -- Generar número automático
+    SET @NroComprobante = 'V001-' + RIGHT('000000' + CAST(@Id AS VARCHAR), 6);
+
+    -- Actualizar comprobante
+    UPDATE Ventas
+    SET NroComprobante = @NroComprobante
+    WHERE Id = @Id;
+
+    -- Devolver datos
+    SELECT @Id AS VentaId, @NroComprobante AS NroComprobante;
+END
+GO
+
+-- =============================================
+-- ACTUALIZAR VENTA
+-- =============================================
+CREATE PROCEDURE sp_ActualizarVenta
+    @Id INT,
+    @Cliente NVARCHAR(MAX),
+    @Total DECIMAL(10,2),
+    @EstadoVenta NVARCHAR(MAX)
+AS
+BEGIN
+    UPDATE Ventas
+    SET Cliente = @Cliente,
+        Total = @Total,
+        EstadoVenta = @EstadoVenta
+    WHERE Id = @Id
+END
+GO
+
+CREATE  PROCEDURE sp_EliminarVenta
+    @Id INT
+AS
+BEGIN
+    DELETE FROM Ventas WHERE Id = @Id
+END
+GO
+
+
+CREATE PROCEDURE sp_CambiarEstadoVenta
+    @Id INT,
+    @Estado NVARCHAR(MAX)
+AS
+BEGIN
+    UPDATE Ventas
+    SET EstadoVenta = @Estado
+    WHERE Id = @Id
+END
+GO

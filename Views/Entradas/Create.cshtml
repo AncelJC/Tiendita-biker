@@ -1,0 +1,92 @@
+﻿@model Tiendita_biker.Models.Entrada
+
+<h2>Nueva Entrada</h2>
+
+<form asp-action="Create" method="post">
+
+    <div class="form-group">
+        <label>Fecha</label>
+        <input asp-for="FechaIngreso" type="date" class="form-control" />
+    </div>
+
+    <div class="form-group">
+        <label>N° Comprobante</label>
+        <input asp-for="NumeroComprobante" class="form-control" />
+        <span asp-validation-for="NumeroComprobante" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Producto</label>
+        <select id="ProductoId" asp-for="ProductoId" class="form-control" asp-items="ViewBag.Productos">
+            <option value="">-- Seleccionar --</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label>Código</label>
+        <input id="Codigo" asp-for="Codigo" class="form-control" readonly />
+    </div>
+
+    <div class="form-group">
+        <label>Artículo</label>
+        <input id="Articulo" asp-for="Articulo" class="form-control" readonly />
+    </div>
+
+    <div class="form-group">
+        <label>Modelo</label>
+        <input id="Modelo" asp-for="Modelo" class="form-control" readonly />
+    </div>
+
+    <div class="form-group">
+        <label>Cantidad</label>
+        <input asp-for="Cantidad" class="form-control" />
+        <span asp-validation-for="Cantidad" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label>Precio Compra</label>
+        <input id="PrecioCompra" asp-for="PrecioCompra" class="form-control" step="0.01" />
+        <span asp-validation-for="PrecioCompra" class="text-danger"></span>
+    </div>
+
+    <input type="hidden" asp-for="Estado" value="Registrado" />
+
+    <br />
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+
+</form>
+
+@section Scripts {
+
+    <script>
+        document.getElementById("ProductoId").addEventListener("change", function () {
+
+            let productoId = this.value;
+
+            if (productoId !== "") {
+                fetch('/Productos/ObtenerProducto?id=' + productoId)
+                    .then(response => response.json())
+                    .then(data => {
+
+                        document.getElementById("Codigo").value = data.codigo || "";
+                        document.getElementById("Articulo").value = data.articulo || "";
+                        document.getElementById("Modelo").value = data.modelo || "";
+                        document.getElementById("PrecioCompra").value = data.precioCompra || "";
+
+                    })
+                    .catch(error => console.log(error));
+            } else {
+                document.getElementById("Codigo").value = "";
+                document.getElementById("Articulo").value = "";
+                document.getElementById("Modelo").value = "";
+                document.getElementById("PrecioCompra").value = data.precioCompra || "";
+            }
+        });
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
